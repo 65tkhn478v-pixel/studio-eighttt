@@ -116,6 +116,17 @@
     pointer-events: none;
   }
 
+  /* Carrousel 3D — clipping et 3D strictement séparés sur deux éléments
+     distincts (voir src/components/ui/3d-carousel.jsx). Un même élément ne
+     doit jamais porter à la fois overflow/clip-path ET perspective ou des
+     descendants preserve-3d : sur WebKit (Safari iOS notamment), cela peut
+     promouvoir l'élément dans un contexte de composition 3D qui ignore son
+     propre clip 2D — un bug déjà rencontré sur cet écran. */
+  .carousel-clip {
+    overflow: hidden; /* repli pour les navigateurs sans overflow: clip */
+    overflow: clip;
+  }
+
   .reveal {
     opacity: 0;
     transform: translateY(24px);

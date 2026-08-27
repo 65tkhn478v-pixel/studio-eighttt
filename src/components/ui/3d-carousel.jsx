@@ -129,8 +129,11 @@ const Carousel = memo(function Carousel({
   const dragFactor = cylinderWidth ? 360 / cylinderWidth : 0.05
 
   return (
+    // .carousel-perspective : 3D SEUL (perspective). Jamais d'overflow ni
+    // de clip-path ici — c'est .carousel-clip (le parent, hors de ce
+    // sous-composant) qui s'en charge, sur un élément entièrement distinct.
     <div
-      className="flex items-center justify-center"
+      className="carousel-perspective flex items-center justify-center"
       style={{
         height: faceSize,
         perspective: Math.max(900, faceSize * 4.5),
@@ -139,7 +142,7 @@ const Carousel = memo(function Carousel({
       <motion.div
         drag={isCarouselActive ? "x" : false}
         dragElastic={0}
-        className="relative flex h-full origin-center cursor-grab justify-center active:cursor-grabbing"
+        className="carousel-cylinder relative flex h-full origin-center cursor-grab justify-center active:cursor-grabbing"
         style={{
           transform,
           rotateY: rotation,
@@ -327,8 +330,11 @@ export function ThreeDPhotoCarousel({ cards, className = "", label }) {
         role="group"
         aria-roledescription="carousel"
         aria-label={label}
-        className="relative w-full max-w-full overflow-hidden"
-        style={{ clipPath: "inset(0)" }}
+        // .carousel-clip : clipping 2D SEUL (overflow: clip, repli hidden).
+        // Ne jamais lui ajouter perspective, transform-style ou un
+        // transform 3D — ces responsabilités vivent uniquement sur
+        // .carousel-perspective / .carousel-cylinder ci-dessous.
+        className="carousel-clip relative w-full max-w-full"
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
         onFocus={() => setIsPaused(true)}
