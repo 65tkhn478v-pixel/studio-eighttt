@@ -77,11 +77,13 @@ function useContainerWidth(fallback = 360) {
   return [ref, width]
 }
 
-// Ratio largeur/hauteur des faces du carrousel, proche du corpus réel
-// (photos de mains/ongles en portrait, ~3:4) — pas un carré forcé.
-const FACE_RATIO = 3 / 4
-const MIN_FACE_WIDTH = 128
-const MAX_FACE_WIDTH = 340
+// Panneaux strictement carrés : le corpus mélange portrait plein cadre,
+// carré et paysage — un panneau carré uniforme (l'image est recadrée en
+// object-cover dedans) est ce qui garde la rotation 3D régulière, quelle
+// que soit l'image. Jamais l'inverse (l'image ne doit jamais définir la
+// taille du panneau).
+const MIN_FACE_SIZE = 128
+const MAX_FACE_SIZE = 340
 
 function facesVisibleFor(width) {
   if (width < 400) return 1.1
@@ -108,12 +110,14 @@ const Carousel = memo(function Carousel({
   containerWidth,
 }) {
   const faceCount = cards.length
-  const faceWidth = Math.min(
-    MAX_FACE_WIDTH,
-    Math.max(MIN_FACE_WIDTH, containerWidth / facesVisibleFor(containerWidth))
+  // faceSize dérivé uniquement de la largeur réelle du conteneur (mesurée
+  // au montage puis recalculée à chaque resize par le ResizeObserver du
+  // parent) : jamais de valeur fixe pensée pour desktop.
+  const faceSize = Math.min(
+    MAX_FACE_SIZE,
+    Math.max(MIN_FACE_SIZE, containerWidth / facesVisibleFor(containerWidth))
   )
-  const faceHeight = faceWidth / FACE_RATIO
-  const cylinderWidth = faceWidth * faceCount
+  const cylinderWidth = faceSize * faceCount
   const radius = cylinderWidth / (2 * Math.PI)
   const rotation = useMotionValue(0)
   const transform = useTransform(
@@ -128,10 +132,8 @@ const Carousel = memo(function Carousel({
     <div
       className="flex items-center justify-center"
       style={{
-        height: faceHeight,
-        perspective: Math.max(900, faceWidth * 4.5),
-        transformStyle: "preserve-3d",
-        willChange: "transform",
+        height: faceSize,
+        perspective: Math.max(900, faceSize * 4.5),
       }}
     >
       <motion.div
@@ -167,7 +169,7 @@ const Carousel = memo(function Carousel({
             key={card.id}
             className="absolute flex h-full origin-center items-center justify-center border border-chrome-dim/50 bg-ink-2 p-1.5"
             style={{
-              width: `${faceWidth}px`,
+              width: `${faceSize}px`,
               transform: `rotateY(${i * (360 / faceCount)}deg) translateZ(${radius}px)`,
             }}
             onClick={() => handleClick(card, i)}
@@ -177,7 +179,8 @@ const Carousel = memo(function Carousel({
               alt={card.alt}
               loading="lazy"
               decoding="async"
-              className="pointer-events-none h-full w-full object-cover"
+              className="pointer-events-none h-full w-full object-cover object-center"
+              style={{ aspectRatio: "1 / 1" }}
               initial={reducedMotion ? false : { filter: "blur(4px)" }}
               animate={{ filter: "blur(0px)" }}
               transition={transition}
@@ -325,6 +328,7 @@ export function ThreeDPhotoCarousel({ cards, className = "", label }) {
         aria-roledescription="carousel"
         aria-label={label}
         className="relative w-full max-w-full overflow-hidden"
+        style={{ clipPath: "inset(0)" }}
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
         onFocus={() => setIsPaused(true)}
