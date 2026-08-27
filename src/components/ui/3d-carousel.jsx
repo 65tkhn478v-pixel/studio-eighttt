@@ -83,16 +83,24 @@ function useContainerWidth(fallback = 360) {
 // que soit l'image. Jamais l'inverse (l'image ne doit jamais définir la
 // taille du panneau).
 const MIN_FACE_SIZE = 128
-const MAX_FACE_SIZE = 340
+const MAX_FACE_SIZE = 460
 
+// Plus ce chiffre est petit, plus la face dominante occupe le conteneur
+// (elle vaut environ largeur / ce nombre). Sur les grands écrans, une face
+// trop petite dans un conteneur large laisse beaucoup de place "vide" de
+// part et d'autre — assez pour que plusieurs faces voisines, même
+// correctement reculées en 3D, restent visibles simultanément (surtout
+// pour les catégories à beaucoup de faces, où l'écart angulaire entre deux
+// faces est faible). Réduire ce diviseur agrandit la face dominante et
+// referme cet espace.
 function facesVisibleFor(width) {
   if (width < 400) return 1.1
-  if (width < 560) return 1.35
-  if (width < 768) return 1.65
-  if (width < 900) return 2.1
-  if (width < 1100) return 2.5
-  if (width < 1300) return 2.9
-  return 3.4
+  if (width < 560) return 1.3
+  if (width < 768) return 1.5
+  if (width < 900) return 1.8
+  if (width < 1100) return 2
+  if (width < 1300) return 2.2
+  return 2.4
 }
 
 const transition = {
@@ -117,13 +125,31 @@ const Carousel = memo(function Carousel({
     MAX_FACE_SIZE,
     Math.max(MIN_FACE_SIZE, containerWidth / facesVisibleFor(containerWidth))
   )
-  const cylinderWidth = faceSize * faceCount
-  const radius = cylinderWidth / (2 * Math.PI)
+  // Rayon du polygone régulier inscrit (apothème) formé par les panneaux :
+  // c'est la distance qui fait que chaque face touche pile ses voisines
+  // par les bords, sans les valeurs approximatives d'avant (une simple
+  // "circonférence" width×count/2π) qui aplatissaient l'effet 3D pour les
+  // catégories à peu de faces.
+  const radius = faceSize / 2 / Math.tan(Math.PI / faceCount)
+  // Distance de perspective ≈ 1.6× le rayon (bas de la plage recommandée
+  // 1.5×–2.5×) : plus la caméra est proche, plus les faces voisines
+  // rapetissent vite en sortant de l'axe — utile ici car certaines
+  // catégories comptent beaucoup de faces (pas d'angulaire serré), donc il
+  // faut une chute de taille plus franche pour garder une seule face
+  // dominante malgré le nombre.
+  const perspective = radius * 1.6
   const rotation = useMotionValue(0)
   const transform = useTransform(
     rotation,
-    (value) => `rotate3d(0, 1, 0, ${value}deg)`
+    // Le cylindre entier est reculé de -radius : sans ce recul, la face de
+    // face (à rotation 0) reste à z=+radius, donc plus proche de la caméra
+    // que le plan de référence — la perspective l'agrandit alors bien
+    // au-delà de sa taille native et elle déborde verticalement de son
+    // panneau (symptôme observé). En la ramenant à z=0, elle s'affiche à sa
+    // taille réelle et les faces voisines reculent proprement dans l'écran.
+    (value) => `translateZ(${-radius}px) rotate3d(0, 1, 0, ${value}deg)`
   )
+  const cylinderWidth = faceSize * faceCount
   // Un tour complet du cylindre (sa circonférence) doit correspondre à peu
   // près à 360° de glisser, quelle que soit sa taille réelle à l'écran.
   const dragFactor = cylinderWidth ? 360 / cylinderWidth : 0.05
@@ -136,7 +162,7 @@ const Carousel = memo(function Carousel({
       className="carousel-perspective flex items-center justify-center"
       style={{
         height: faceSize,
-        perspective: Math.max(900, faceSize * 4.5),
+        perspective,
       }}
     >
       <motion.div
@@ -145,7 +171,6 @@ const Carousel = memo(function Carousel({
         className="carousel-cylinder relative flex h-full origin-center cursor-grab justify-center active:cursor-grabbing"
         style={{
           transform,
-          rotateY: rotation,
           width: cylinderWidth,
           transformStyle: "preserve-3d",
           touchAction: "pan-y",
