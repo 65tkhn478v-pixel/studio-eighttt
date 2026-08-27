@@ -1,6 +1,5 @@
 // Généré à partir du corpus Instagram réel fourni — ne pas remplacer par des images génériques.
 export const CATEGORIES = [
-  { id: 'all', label: 'Tout' },
   { id: 'gothique', label: 'Gothique & Graphique' },
   { id: 'sculpte', label: 'Chargé & Sculpté 3D' },
   { id: 'signature', label: 'Signature Nacrée' },

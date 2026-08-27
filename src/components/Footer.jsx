@@ -1,3 +1,4 @@
+import { Avatar } from "./Avatar"
 import { Logo } from "./Logo"
 import { SOCIALS } from "../data/site"
 
@@ -5,12 +6,15 @@ export function Footer() {
   return (
     <footer className="border-t border-chrome-dim/40 bg-ink-2">
       <div className="mx-auto flex max-w-7xl flex-col gap-8 px-5 py-12 sm:px-8 md:flex-row md:items-start md:justify-between">
-        <div>
-          <Logo className="text-xl" />
-          <p className="mt-3 max-w-xs text-sm text-bone-dim">
-            Nail artist &amp; prothésiste ongulaire à Lille. Gel X, gainage,
-            press-on — safe place / queer space.
-          </p>
+        <div className="flex items-start gap-4">
+          <Avatar size="sm" className="mt-1" />
+          <div>
+            <Logo className="text-xl" />
+            <p className="mt-3 max-w-xs text-sm text-bone-dim">
+              Nail artist &amp; prothésiste ongulaire à Lille. Gel X, gainage,
+              press-on — safe place / queer space.
+            </p>
+          </div>
         </div>
 
         <nav aria-label="Réseaux sociaux" className="flex gap-6">

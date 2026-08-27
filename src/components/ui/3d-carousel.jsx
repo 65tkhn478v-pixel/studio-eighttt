@@ -1,0 +1,306 @@
+"use client"
+
+// Adapté de cult-ui (https://21st.dev/@cult-ui/components/3d-carousel,
+// source https://github.com/nolly-studio/cult-ui) : images/alt injectées
+// via props au lieu du jeu de démo Picsum, palette et contrôles adaptés au
+// design system Studio Eight (chrome/argent, fond anthracite, accent rouge
+// sang), navigation clavier ajoutée, rotation automatique désactivable et
+// respectant prefers-reduced-motion.
+
+import {
+  memo,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react"
+import { createPortal } from "react-dom"
+import {
+  AnimatePresence,
+  motion,
+  useAnimation,
+  useMotionValue,
+  useTransform,
+} from "framer-motion"
+
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect
+
+function useMediaQuery(query, defaultValue = false) {
+  const [matches, setMatches] = useState(() =>
+    typeof window !== "undefined" ? window.matchMedia(query).matches : defaultValue
+  )
+
+  useIsomorphicLayoutEffect(() => {
+    const mql = window.matchMedia(query)
+    const onChange = () => setMatches(mql.matches)
+    onChange()
+    mql.addEventListener("change", onChange)
+    return () => mql.removeEventListener("change", onChange)
+  }, [query])
+
+  return matches
+}
+
+const transition = {
+  duration: 0.15,
+  ease: [0.32, 0.72, 0, 1],
+}
+const transitionOverlay = { duration: 0.4, ease: [0.32, 0.72, 0, 1] }
+
+const Carousel = memo(function Carousel({
+  handleClick,
+  controls,
+  cards,
+  isCarouselActive,
+  reducedMotion,
+}) {
+  const isScreenSizeSm = useMediaQuery("(max-width: 640px)")
+  const cylinderWidth = isScreenSizeSm ? 1000 : cards.length <= 3 ? 1200 : 1800
+  const faceCount = cards.length
+  const faceWidth = cylinderWidth / faceCount
+  const radius = cylinderWidth / (2 * Math.PI)
+  const rotation = useMotionValue(0)
+  const transform = useTransform(
+    rotation,
+    (value) => `rotate3d(0, 1, 0, ${value}deg)`
+  )
+
+  return (
+    <div
+      className="flex h-full items-center justify-center"
+      style={{
+        perspective: "1200px",
+        transformStyle: "preserve-3d",
+        willChange: "transform",
+      }}
+    >
+      <motion.div
+        drag={isCarouselActive ? "x" : false}
+        className="relative flex h-full origin-center cursor-grab justify-center active:cursor-grabbing"
+        style={{
+          transform,
+          rotateY: rotation,
+          width: cylinderWidth,
+          transformStyle: "preserve-3d",
+        }}
+        onDrag={(_, info) =>
+          isCarouselActive && rotation.set(rotation.get() + info.offset.x * 0.05)
+        }
+        onDragEnd={(_, info) =>
+          isCarouselActive &&
+          controls.start({
+            rotateY: rotation.get() + info.velocity.x * 0.05,
+            transition: {
+              type: "spring",
+              stiffness: 100,
+              damping: 30,
+              mass: 0.1,
+            },
+          })
+        }
+        animate={controls}
+      >
+        {cards.map((card, i) => (
+          <motion.div
+            key={card.id}
+            className="absolute flex h-full origin-center items-center justify-center border border-chrome-dim/50 bg-ink-2 p-1.5"
+            style={{
+              width: `${faceWidth}px`,
+              transform: `rotateY(${i * (360 / faceCount)}deg) translateZ(${radius}px)`,
+            }}
+            onClick={() => handleClick(card, i)}
+          >
+            <motion.img
+              src={card.thumb}
+              alt={card.alt}
+              loading="lazy"
+              decoding="async"
+              className="pointer-events-none aspect-square w-full object-cover"
+              initial={reducedMotion ? false : { filter: "blur(4px)" }}
+              animate={{ filter: "blur(0px)" }}
+              transition={transition}
+            />
+          </motion.div>
+        ))}
+      </motion.div>
+    </div>
+  )
+})
+
+export function ThreeDPhotoCarousel({ cards, className = "", label }) {
+  const [activeCard, setActiveCard] = useState(null)
+  const [isCarouselActive, setIsCarouselActive] = useState(true)
+  const [isPaused, setIsPaused] = useState(false)
+  const controls = useAnimation()
+  const rotationRef = useRef(0)
+  const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)")
+  const closeButtonRef = useRef(null)
+  const lastFocusedRef = useRef(null)
+
+  const faceCount = cards.length
+  const stepAngle = faceCount ? 360 / faceCount : 0
+
+  const rotateBy = (deltaDeg) => {
+    rotationRef.current += deltaDeg
+    controls.start({
+      rotateY: rotationRef.current,
+      transition: { type: "spring", stiffness: 100, damping: 30, mass: 0.1 },
+    })
+  }
+
+  // Rotation automatique lente, en pause au survol/interaction/focus, et
+  // totalement désactivée si prefers-reduced-motion est actif.
+  useEffect(() => {
+    if (reducedMotion || isPaused || !isCarouselActive || faceCount < 2) return
+    const id = setInterval(() => {
+      rotationRef.current -= 0.35
+      controls.start({
+        rotateY: rotationRef.current,
+        transition: { duration: 0.05, ease: "linear" },
+      })
+    }, 50)
+    return () => clearInterval(id)
+  }, [reducedMotion, isPaused, isCarouselActive, faceCount, controls])
+
+  const handleClick = (card) => {
+    lastFocusedRef.current =
+      typeof document !== "undefined" ? document.activeElement : null
+    setActiveCard(card)
+    setIsCarouselActive(false)
+    controls.stop()
+  }
+
+  const handleClose = () => {
+    setActiveCard(null)
+    setIsCarouselActive(true)
+    lastFocusedRef.current?.focus?.()
+  }
+
+  useEffect(() => {
+    if (!activeCard) return
+    closeButtonRef.current?.focus()
+
+    const onKey = (e) => {
+      if (e.key === "Escape") {
+        handleClose()
+        return
+      }
+      // Focus trap minimal : le dialogue ne contient que deux éléments
+      // focusables (fermer, figure) — Tab boucle entre les deux.
+      if (e.key === "Tab") {
+        e.preventDefault()
+        closeButtonRef.current?.focus()
+      }
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeCard])
+
+  if (!cards?.length) return null
+
+  // Portalé sur document.body : un modal en position fixed ne doit jamais
+  // rester descendant d'un ancêtre animé par Framer Motion (transform /
+  // will-change), sans quoi "fixed" se recale sur cet ancêtre au lieu du
+  // viewport.
+  const modal =
+    typeof document !== "undefined"
+      ? createPortal(
+          <AnimatePresence mode="wait">
+            {activeCard && (
+              <motion.div
+                role="dialog"
+                aria-modal="true"
+                aria-label={activeCard.alt}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={handleClose}
+                className="fixed inset-0 z-[70] flex items-center justify-center bg-ink/95 p-6 backdrop-blur-sm"
+                transition={transitionOverlay}
+              >
+                <button
+                  ref={closeButtonRef}
+                  type="button"
+                  onClick={handleClose}
+                  aria-label="Fermer l'aperçu"
+                  className="absolute right-4 top-4 grid h-11 w-11 place-items-center border border-chrome-dim text-bone transition-colors hover:border-bone sm:right-8 sm:top-8"
+                >
+                  ✕
+                </button>
+                <motion.figure
+                  className="flex max-h-full max-w-3xl flex-col items-center gap-4"
+                  onClick={(e) => e.stopPropagation()}
+                  initial={{ opacity: 0, scale: 0.96 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.96 }}
+                  transition={transitionOverlay}
+                >
+                  <img
+                    src={activeCard.full}
+                    alt={activeCard.alt}
+                    className="max-h-[75vh] w-auto border border-chrome-dim/50 object-contain"
+                  />
+                  <figcaption className="text-center text-sm text-bone-dim">
+                    {activeCard.alt}
+                  </figcaption>
+                </motion.figure>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body
+        )
+      : null
+
+  return (
+    <div className={`relative ${className}`}>
+      {modal}
+
+      <div
+        role="group"
+        aria-roledescription="carousel"
+        aria-label={label}
+        className="relative h-[340px] w-full overflow-hidden sm:h-[420px]"
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => setIsPaused(false)}
+        onFocus={() => setIsPaused(true)}
+        onBlur={() => setIsPaused(false)}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowRight") rotateBy(-stepAngle)
+          if (e.key === "ArrowLeft") rotateBy(stepAngle)
+        }}
+      >
+        <Carousel
+          handleClick={handleClick}
+          controls={controls}
+          cards={cards}
+          isCarouselActive={isCarouselActive}
+          reducedMotion={reducedMotion}
+        />
+      </div>
+
+      <div className="mt-5 flex items-center justify-center gap-3">
+        <button
+          type="button"
+          onClick={() => rotateBy(stepAngle)}
+          aria-label={`Créations précédentes — ${label}`}
+          className="grid h-10 w-10 place-items-center border border-chrome-dim text-bone transition-colors hover:border-blood hover:text-blood"
+        >
+          ‹
+        </button>
+        <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-chrome-dim" />
+        <button
+          type="button"
+          onClick={() => rotateBy(-stepAngle)}
+          aria-label={`Créations suivantes — ${label}`}
+          className="grid h-10 w-10 place-items-center border border-chrome-dim text-bone transition-colors hover:border-blood hover:text-blood"
+        >
+          ›
+        </button>
+      </div>
+    </div>
+  )
+}
+
+export default ThreeDPhotoCarousel

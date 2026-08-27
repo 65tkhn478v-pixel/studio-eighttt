@@ -1,3 +1,4 @@
+import { Avatar } from "./Avatar"
 import { useReveal } from "../hooks/useReveal"
 
 export function About() {
@@ -7,10 +8,15 @@ export function About() {
     <section id="studio" ref={scopeRef} className="border-b border-chrome-dim/40 py-20 sm:py-28">
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:gap-8">
         <div className="reveal lg:col-span-7">
-          <p className="text-eyebrow text-xs text-blood">Le studio</p>
-          <h2 className="mt-3 max-w-xl text-4xl sm:text-5xl">
-            Un labo à ongles, pas un salon standard.
-          </h2>
+          <div className="flex items-center gap-5">
+            <Avatar size="md" showPlaceholderLabel />
+            <div>
+              <p className="text-eyebrow text-xs text-blood">Le studio</p>
+              <h2 className="mt-3 max-w-xl text-4xl sm:text-5xl">
+                Un labo à ongles, pas un salon standard.
+              </h2>
+            </div>
+          </div>
           <div className="mt-6 max-w-xl space-y-4 text-bone-dim">
             <p>
               Studio Eight, c'est de la nail art alternative faite à Lille :
