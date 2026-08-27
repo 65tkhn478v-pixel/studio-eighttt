@@ -6,6 +6,13 @@
 // design system Studio Eight (chrome/argent, fond anthracite, accent rouge
 // sang), navigation clavier ajoutée, rotation automatique désactivable et
 // respectant prefers-reduced-motion.
+//
+// Le composant d'origine fige la largeur du cylindre en dur (2 valeurs,
+// mobile/desktop). Ici la géométrie (largeur/hauteur des faces, rayon,
+// perspective, sensibilité du drag) est recalculée en continu à partir de
+// la largeur réelle du conteneur (ResizeObserver) et du ratio portrait
+// réel du corpus (~3:4), pour rester lisible et non déformée à tous les
+// paliers, du mobile au grand desktop.
 
 import {
   memo,
@@ -42,6 +49,50 @@ function useMediaQuery(query, defaultValue = false) {
   return matches
 }
 
+// Largeur mesurée en continu (ResizeObserver) plutôt qu'un simple point de
+// rupture binaire, pour s'adapter en fluide à chaque palier (320 → 1440px+).
+function useContainerWidth(fallback = 360) {
+  const ref = useRef(null)
+  const [width, setWidth] = useState(fallback)
+
+  useIsomorphicLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+
+    if (typeof ResizeObserver === "undefined") {
+      setWidth(el.clientWidth || fallback)
+      return
+    }
+
+    const ro = new ResizeObserver((entries) => {
+      const w = entries[0]?.contentRect?.width
+      if (w) setWidth(w)
+    })
+    ro.observe(el)
+    setWidth(el.clientWidth || fallback)
+    return () => ro.disconnect()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  return [ref, width]
+}
+
+// Ratio largeur/hauteur des faces du carrousel, proche du corpus réel
+// (photos de mains/ongles en portrait, ~3:4) — pas un carré forcé.
+const FACE_RATIO = 3 / 4
+const MIN_FACE_WIDTH = 128
+const MAX_FACE_WIDTH = 340
+
+function facesVisibleFor(width) {
+  if (width < 400) return 1.1
+  if (width < 560) return 1.35
+  if (width < 768) return 1.65
+  if (width < 900) return 2.1
+  if (width < 1100) return 2.5
+  if (width < 1300) return 2.9
+  return 3.4
+}
+
 const transition = {
   duration: 0.15,
   ease: [0.32, 0.72, 0, 1],
@@ -54,43 +105,53 @@ const Carousel = memo(function Carousel({
   cards,
   isCarouselActive,
   reducedMotion,
+  containerWidth,
 }) {
-  const isScreenSizeSm = useMediaQuery("(max-width: 640px)")
-  const cylinderWidth = isScreenSizeSm ? 1000 : cards.length <= 3 ? 1200 : 1800
   const faceCount = cards.length
-  const faceWidth = cylinderWidth / faceCount
+  const faceWidth = Math.min(
+    MAX_FACE_WIDTH,
+    Math.max(MIN_FACE_WIDTH, containerWidth / facesVisibleFor(containerWidth))
+  )
+  const faceHeight = faceWidth / FACE_RATIO
+  const cylinderWidth = faceWidth * faceCount
   const radius = cylinderWidth / (2 * Math.PI)
   const rotation = useMotionValue(0)
   const transform = useTransform(
     rotation,
     (value) => `rotate3d(0, 1, 0, ${value}deg)`
   )
+  // Un tour complet du cylindre (sa circonférence) doit correspondre à peu
+  // près à 360° de glisser, quelle que soit sa taille réelle à l'écran.
+  const dragFactor = cylinderWidth ? 360 / cylinderWidth : 0.05
 
   return (
     <div
-      className="flex h-full items-center justify-center"
+      className="flex items-center justify-center"
       style={{
-        perspective: "1200px",
+        height: faceHeight,
+        perspective: Math.max(900, faceWidth * 4.5),
         transformStyle: "preserve-3d",
         willChange: "transform",
       }}
     >
       <motion.div
         drag={isCarouselActive ? "x" : false}
+        dragElastic={0}
         className="relative flex h-full origin-center cursor-grab justify-center active:cursor-grabbing"
         style={{
           transform,
           rotateY: rotation,
           width: cylinderWidth,
           transformStyle: "preserve-3d",
+          touchAction: "pan-y",
         }}
         onDrag={(_, info) =>
-          isCarouselActive && rotation.set(rotation.get() + info.offset.x * 0.05)
+          isCarouselActive && rotation.set(rotation.get() + info.offset.x * dragFactor)
         }
         onDragEnd={(_, info) =>
           isCarouselActive &&
           controls.start({
-            rotateY: rotation.get() + info.velocity.x * 0.05,
+            rotateY: rotation.get() + info.velocity.x * dragFactor,
             transition: {
               type: "spring",
               stiffness: 100,
@@ -116,7 +177,7 @@ const Carousel = memo(function Carousel({
               alt={card.alt}
               loading="lazy"
               decoding="async"
-              className="pointer-events-none aspect-square w-full object-cover"
+              className="pointer-events-none h-full w-full object-cover"
               initial={reducedMotion ? false : { filter: "blur(4px)" }}
               animate={{ filter: "blur(0px)" }}
               transition={transition}
@@ -137,6 +198,7 @@ export function ThreeDPhotoCarousel({ cards, className = "", label }) {
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)")
   const closeButtonRef = useRef(null)
   const lastFocusedRef = useRef(null)
+  const [containerRef, containerWidth] = useContainerWidth()
 
   const faceCount = cards.length
   const stepAngle = faceCount ? 360 / faceCount : 0
@@ -240,9 +302,9 @@ export function ThreeDPhotoCarousel({ cards, className = "", label }) {
                   <img
                     src={activeCard.full}
                     alt={activeCard.alt}
-                    className="max-h-[75vh] w-auto border border-chrome-dim/50 object-contain"
+                    className="max-h-[75vh] w-auto max-w-full border border-chrome-dim/50 object-contain"
                   />
-                  <figcaption className="text-center text-sm text-bone-dim">
+                  <figcaption className="px-4 text-center text-sm text-bone-dim">
                     {activeCard.alt}
                   </figcaption>
                 </motion.figure>
@@ -258,10 +320,11 @@ export function ThreeDPhotoCarousel({ cards, className = "", label }) {
       {modal}
 
       <div
+        ref={containerRef}
         role="group"
         aria-roledescription="carousel"
         aria-label={label}
-        className="relative h-[340px] w-full overflow-hidden sm:h-[420px]"
+        className="relative w-full max-w-full overflow-hidden"
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
         onFocus={() => setIsPaused(true)}
@@ -277,6 +340,7 @@ export function ThreeDPhotoCarousel({ cards, className = "", label }) {
           cards={cards}
           isCarouselActive={isCarouselActive}
           reducedMotion={reducedMotion}
+          containerWidth={containerWidth}
         />
       </div>
 
@@ -285,7 +349,7 @@ export function ThreeDPhotoCarousel({ cards, className = "", label }) {
           type="button"
           onClick={() => rotateBy(stepAngle)}
           aria-label={`Créations précédentes — ${label}`}
-          className="grid h-10 w-10 place-items-center border border-chrome-dim text-bone transition-colors hover:border-blood hover:text-blood"
+          className="grid h-11 w-11 shrink-0 place-items-center border border-chrome-dim text-bone transition-colors hover:border-blood hover:text-blood"
         >
           ‹
         </button>
@@ -294,7 +358,7 @@ export function ThreeDPhotoCarousel({ cards, className = "", label }) {
           type="button"
           onClick={() => rotateBy(-stepAngle)}
           aria-label={`Créations suivantes — ${label}`}
-          className="grid h-10 w-10 place-items-center border border-chrome-dim text-bone transition-colors hover:border-blood hover:text-blood"
+          className="grid h-11 w-11 shrink-0 place-items-center border border-chrome-dim text-bone transition-colors hover:border-blood hover:text-blood"
         >
           ›
         </button>

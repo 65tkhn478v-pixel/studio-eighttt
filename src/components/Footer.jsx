@@ -17,7 +17,7 @@ export function Footer() {
           </div>
         </div>
 
-        <nav aria-label="Réseaux sociaux" className="flex gap-6">
+        <nav aria-label="Réseaux sociaux" className="flex flex-wrap gap-x-6 gap-y-3">
           {SOCIALS.map((s) => (
             <a
               key={s.id}
