@@ -71,9 +71,16 @@ export function Portfolio() {
           ))}
         </div>
 
-        <ul className="reveal mt-10 columns-1 gap-4 sm:columns-2 lg:columns-3 lg:gap-5">
+        {/*
+          Mobile (<640px) : 2 colonnes plutôt qu'1 pleine largeur — réduit
+          mécaniquement la taille affichée de chaque image et donc la
+          hauteur totale du bloc avant "Le studio". Le comportement à
+          partir de sm: (640px) et lg: (1024px) est inchangé (colonnes et
+          gap identiques à avant), donc rien ne bouge dès 768px.
+        */}
+        <ul className="reveal mt-10 columns-2 gap-3 sm:gap-4 lg:columns-3 lg:gap-5">
           {items.map((item, idx) => (
-            <li key={item.id} className="mb-4 break-inside-avoid lg:mb-5">
+            <li key={item.id} className="mb-3 break-inside-avoid sm:mb-4 lg:mb-5">
               <button
                 type="button"
                 onClick={() => openAt(item.id)}
@@ -82,6 +89,13 @@ export function Portfolio() {
               >
                 <img
                   src={item.thumb}
+                  srcSet={`${item.sm} 480w, ${item.thumb} 700w`}
+                  // Largeur affichée réelle de la carte à chaque palier
+                  // (colonnes − gap − padding de section), pour que le
+                  // navigateur choisisse sm (mobile, 2 colonnes) ou thumb
+                  // (tablette/desktop) au lieu de toujours télécharger le
+                  // format pensé pour le desktop.
+                  sizes="(min-width: 1024px) calc(33vw - 27px), (min-width: 640px) calc(50vw - 40px), calc(50vw - 26px)"
                   alt={item.alt}
                   width={700}
                   height={Math.round(700 / item.ratio)}
