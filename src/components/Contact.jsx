@@ -1,3 +1,4 @@
+import { SOCIAL_ICONS } from "./icons/socialIconMap"
 import { INSTAGRAM_DM_URL, SOCIALS } from "../data/site"
 import { useReveal } from "../hooks/useReveal"
 
@@ -31,21 +32,25 @@ export function Contact() {
 
           <div className="lg:col-span-5">
             <ul className="divide-y divide-chrome-dim/40 chrome-border">
-              {SOCIALS.map((s) => (
-                <li key={s.id}>
-                  <a
-                    href={s.url}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    className="group flex items-center justify-between px-6 py-5 transition-colors duration-200 hover:bg-ink-2"
-                  >
-                    <span className="text-eyebrow text-sm text-bone">{s.label}</span>
-                    <span className="text-sm text-bone-dim transition-colors group-hover:text-bone">
-                      {s.handle}
-                    </span>
-                  </a>
-                </li>
-              ))}
+              {SOCIALS.map((s) => {
+                const Icon = SOCIAL_ICONS[s.id]
+                return (
+                  <li key={s.id}>
+                    <a
+                      href={s.url}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      aria-label={`${s.label} de Studio Eight`}
+                      className="group flex items-center justify-between px-6 py-5 transition-colors duration-200 hover:bg-ink-2"
+                    >
+                      <Icon className="h-5 w-5 text-bone transition-colors group-hover:text-chrome" />
+                      <span className="text-sm text-bone-dim transition-colors group-hover:text-bone">
+                        {s.handle}
+                      </span>
+                    </a>
+                  </li>
+                )
+              })}
             </ul>
             <p className="mt-6 text-xs uppercase tracking-[0.16em] text-bone-dim">
               Lille, France — adresse communiquée au moment de la prise de

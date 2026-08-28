@@ -13,7 +13,7 @@ export function About() {
             <div>
               <p className="text-eyebrow text-xs text-blood">Le studio</p>
               <h2 className="mt-3 max-w-xl text-4xl sm:text-5xl">
-                Un labo à ongles, pas un salon standard.
+                Un espace sûr et queer-friendly, pas juste un studio de nail art.
               </h2>
             </div>
           </div>

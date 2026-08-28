@@ -1,5 +1,6 @@
 import { Avatar } from "./Avatar"
 import { Logo } from "./Logo"
+import { SOCIAL_ICONS } from "./icons/socialIconMap"
 import { SOCIALS } from "../data/site"
 
 export function Footer() {
@@ -17,18 +18,22 @@ export function Footer() {
           </div>
         </div>
 
-        <nav aria-label="Réseaux sociaux" className="flex flex-wrap gap-x-6 gap-y-3">
-          {SOCIALS.map((s) => (
-            <a
-              key={s.id}
-              href={s.url}
-              target="_blank"
-              rel="noreferrer noopener"
-              className="text-eyebrow text-xs text-bone-dim transition-colors hover:text-bone"
-            >
-              {s.label}
-            </a>
-          ))}
+        <nav aria-label="Réseaux sociaux" className="flex flex-wrap items-center gap-5">
+          {SOCIALS.map((s) => {
+            const Icon = SOCIAL_ICONS[s.id]
+            return (
+              <a
+                key={s.id}
+                href={s.url}
+                target="_blank"
+                rel="noreferrer noopener"
+                aria-label={`${s.label} de Studio Eight`}
+                className="text-bone-dim transition-colors hover:text-bone"
+              >
+                <Icon className="h-5 w-5" />
+              </a>
+            )
+          })}
         </nav>
       </div>
 
