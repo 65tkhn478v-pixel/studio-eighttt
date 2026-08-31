@@ -1,16 +1,25 @@
 @import "tailwindcss";
 
 @theme {
-  /* Palette */
-  --color-ink: #0a0a0c;
-  --color-ink-2: #131316;
-  --color-ink-3: #1c1c20;
-  --color-bone: #e7e5df;
-  --color-bone-dim: #a9a7a0;
-  --color-chrome: #c7c9cf;
-  --color-chrome-dim: #7d7f86;
-  --color-iris-1: #b98bd8;
-  --color-iris-2: #6fb7c9;
+  /* Palette — test cliente : crème / taupe / brun (remplace le noir/argent-chrome/
+     rouge d'origine). Point de retour : branche palette-dark-chrome.
+     Base fournie : crème #FBF3DE, taupe #A08B76, brun foncé #725849.
+     --color-ink est un brun assombri (dérivé du brun fourni) pour garder une
+     base sombre et du caractère ; --color-ink-2/-3 utilisent le brun fourni
+     tel quel pour les surfaces "élevées" (cartes, hover, sections alternées).
+     --color-chrome et --color-bone-dim sont des dégradés crème/taupe éclaircis
+     pour rester lisibles en texte (AA vérifié) ; le taupe brut est réservé aux
+     bordures/éléments décoratifs (voir --color-chrome-dim, chrome-border,
+     iris-1/2), jamais utilisé seul comme couleur de texte. */
+  --color-ink: #3f3028;
+  --color-ink-2: #725849;
+  --color-ink-3: #725849;
+  --color-bone: #fbf3de;
+  --color-bone-dim: #e4d9c4;
+  --color-chrome: #e9dec9;
+  --color-chrome-dim: #a08b76;
+  --color-iris-1: #a08b76;
+  --color-iris-2: #725849;
 
   /* Fonts */
   --font-display: "Unbounded", "Arial Narrow", sans-serif;
@@ -87,16 +96,19 @@
   }
 
   .bg-noise {
-    background-image: radial-gradient(circle at 1px 1px, rgba(231,229,223,0.06) 1px, transparent 0);
+    background-image: radial-gradient(circle at 1px 1px, rgba(251,243,222,0.06) 1px, transparent 0);
     background-size: 3px 3px;
   }
 
   .chrome-border {
-    border: 1px solid rgba(199, 201, 207, 0.35);
+    border: 1px solid rgba(160, 139, 118, 0.35);
   }
 
   .chrome-text {
-    background: linear-gradient(115deg, #8d8f96 0%, #e7e5df 28%, #ffffff 45%, #c7c9cf 60%, #7d7f86 100%);
+    /* Taupe aux extrémités (pas le brun, trop proche du fond pour rester
+       lisible en grand texte) avec un pic crème au centre pour le balayage
+       de lumière. */
+    background: linear-gradient(115deg, #a08b76 0%, #d9c9b4 28%, #fbf3de 45%, #a08b76 70%, #a08b76 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
