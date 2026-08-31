@@ -12,7 +12,7 @@ export function Services() {
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="reveal max-w-2xl">
-          <p className="text-eyebrow text-xs text-blood">Prestations</p>
+          <p className="text-eyebrow text-xs text-chrome">Prestations</p>
           <h2 className="mt-3 text-4xl sm:text-5xl">Trois techniques, un seul niveau d'exigence.</h2>
           <p className="mt-5 text-bone-dim">
             Tarifs et durées communiqués en message privé selon le projet —
@@ -26,7 +26,7 @@ export function Services() {
               key={s.id}
               className="group relative flex flex-col justify-between gap-8 bg-ink p-8 transition-colors duration-300 hover:bg-ink-3 sm:p-10"
             >
-              <span className="text-eyebrow text-6xl text-ink-3 transition-colors duration-300 group-hover:text-blood sm:text-7xl">
+              <span className="text-eyebrow text-6xl text-ink-3 transition-colors duration-300 group-hover:text-chrome sm:text-7xl">
                 0{i + 1}
               </span>
               <div>

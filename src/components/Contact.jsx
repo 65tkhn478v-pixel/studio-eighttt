@@ -10,7 +10,7 @@ export function Contact() {
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="reveal grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-7">
-            <p className="text-eyebrow text-xs text-blood">Contact</p>
+            <p className="text-eyebrow text-xs text-chrome">Contact</p>
             <h2 className="mt-3 max-w-lg text-4xl sm:text-5xl">
               On en parle en DM.
             </h2>

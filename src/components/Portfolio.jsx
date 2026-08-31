@@ -38,7 +38,7 @@ export function Portfolio() {
       <div ref={scopeRef} className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="reveal flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-eyebrow text-xs text-blood">Portfolio</p>
+            <p className="text-eyebrow text-xs text-chrome">Portfolio</p>
             <h2 className="mt-3 max-w-xl text-4xl sm:text-5xl">
               La preuve, c'est l'image.
             </h2>

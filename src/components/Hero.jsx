@@ -15,7 +15,7 @@ export function Hero() {
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-5 sm:px-8 lg:grid-cols-12 lg:gap-6">
         {/* Text block */}
         <div className="reveal relative z-10 flex flex-col justify-center pb-10 lg:col-span-6 lg:pb-24">
-          <p className="text-eyebrow text-xs text-blood">
+          <p className="text-eyebrow text-xs text-chrome">
             Nail artist &amp; prothésiste ongulaire — Lille
           </p>
           <h1 className="mt-4 text-[13vw] leading-[0.92] tracking-tight sm:text-6xl lg:text-7xl">
@@ -48,7 +48,7 @@ export function Hero() {
           <div className="mt-10 flex items-center gap-3 chrome-border relative w-fit rounded-none px-4 py-2.5">
             <span
               aria-hidden="true"
-              className="h-2 w-2 shrink-0 rounded-full bg-blood"
+              className="h-2 w-2 shrink-0 rounded-full bg-chrome"
             />
             <p className="text-xs uppercase tracking-[0.16em] text-bone-dim">
               Safe place <span className="text-bone">/</span> queer space —

@@ -11,7 +11,7 @@ export function About() {
           <div className="flex items-center gap-5">
             <Avatar size="md" showPlaceholderLabel />
             <div>
-              <p className="text-eyebrow text-xs text-blood">Le studio</p>
+              <p className="text-eyebrow text-xs text-chrome">Le studio</p>
               <h2 className="mt-3 max-w-xl text-4xl sm:text-5xl">
                 Un espace sûr et queer-friendly, pas juste un studio de nail art.
               </h2>
@@ -19,7 +19,7 @@ export function About() {
           </div>
           <div className="mt-6 max-w-xl space-y-4 text-bone-dim">
             <p>
-              Studio Eight, c'est de la nail art alternative faite à Lille :
+              Studio Eight, c'est du nail art alternatif fait à Lille :
               structures 3D, chrome liquide, motifs graphiques poussés à
               fond. On part de vos idées les plus chargées et on les sculpte
               ongle par ongle — perles, chaînes, breloques, effets miroir,

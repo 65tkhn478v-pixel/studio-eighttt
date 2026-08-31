@@ -68,7 +68,7 @@ export function VideoStrip() {
     <section ref={scopeRef} className="border-b border-chrome-dim/40 bg-ink-2 py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="reveal max-w-xl">
-          <p className="text-eyebrow text-xs text-blood">En mouvement</p>
+          <p className="text-eyebrow text-xs text-chrome">En mouvement</p>
           <h2 className="mt-3 text-4xl sm:text-5xl">Le geste, pas juste le résultat.</h2>
           <p className="mt-5 text-bone-dim">
             Extraits vidéo tirés du compte du studio — le chrome et le

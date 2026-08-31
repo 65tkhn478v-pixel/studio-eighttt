@@ -9,8 +9,6 @@
   --color-bone-dim: #a9a7a0;
   --color-chrome: #c7c9cf;
   --color-chrome-dim: #7d7f86;
-  --color-blood: #e0445a;
-  --color-blood-2: #8c1521;
   --color-iris-1: #b98bd8;
   --color-iris-2: #6fb7c9;
 
@@ -65,7 +63,7 @@
   }
 
   ::selection {
-    background: var(--color-blood);
+    background: var(--color-chrome);
     color: var(--color-ink);
   }
 
